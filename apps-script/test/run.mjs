@@ -532,6 +532,28 @@ test('deleting from a sheet with no id column adds one rather than failing', () 
   assert.ok(after.some((t) => t.description === 'LUNCH'), 'the other row survives');
 });
 
+test('extra details fill blank columns and never overwrite', () => {
+  const { book, transactions } = sparkWorkbook();
+  const app = load(book);
+  post(app, 'prepareSheet', {});
+  const txn = {
+    id: 'sms_1', date: '2026-09-03', description: 'Shop', amount: 50, type: 'expense', category: 'Retail & Shopping',
+    account: 'Example Bank', member: '', notes: '', tags: [], excluded: false, cleared: false,
+    extra: { Time: '09:15', 'Card Last 4': '1111', 'Available Balance (EGP)': 8000, Merchant: 'IGNORED', Nonsense: 'x' },
+  };
+  assert.equal(post(app, 'upsert', { transactions: [txn] }).ok, true);
+  const at = (row, name) => row[transactions.data[1].indexOf(name)];
+  let row = transactions.data.find((r) => r.includes('sms_1'));
+  assert.equal(at(row, 'Time'), '09:15');
+  assert.equal(at(row, 'Card Last 4'), '1111');
+  assert.equal(at(row, 'Available Balance (EGP)'), 8000);
+  assert.equal(at(row, 'Merchant'), 'Shop');
+
+  assert.equal(post(app, 'upsert', { transactions: [{ ...txn, extra: { Time: '23:59' } }] }).ok, true);
+  row = transactions.data.find((r) => r.includes('sms_1'));
+  assert.equal(at(row, 'Time'), '09:15', 'an existing detail is kept');
+});
+
 test('a sheet with no usable tab fails with a clear message', () => {
   const app = load(new FakeSpreadsheet('Empty', [new FakeSheet('Readme', [['just some notes']])]));
   const res = post(app, 'bootstrap', {});

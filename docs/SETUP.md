@@ -116,6 +116,19 @@ months, then adjust.
 
 ---
 
+## Bank text messages (Android)
+
+If your bank texts you about every payment, the Voice Helper app can add them to
+the sheet by itself. On the phone that gets the messages: **Settings → Data
+source → Connect Voice Helper**, then confirm in Voice Helper.
+
+It works with the script you already have. To also fill the Time, Card and
+Balance columns, paste the current script in again (keep your own access code) and
+publish it with **Deploy → Manage deployments → Edit → New version**, which keeps
+the same web app address.
+
+---
+
 ## Troubleshooting
 
 **"The web app asked for a Google sign-in instead of returning data"**

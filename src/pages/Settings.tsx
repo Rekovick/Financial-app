@@ -6,6 +6,7 @@ import {
   Link2Off,
   Plus,
   RefreshCw,
+  Smartphone,
   Trash2,
   Upload,
 } from 'lucide-react';
@@ -17,6 +18,7 @@ import { Input, Label, Segmented, Select, Switch } from '@/components/ui/Field';
 import { ImportDialog } from '@/components/ImportDialog';
 import { useStore } from '@/lib/store';
 import { useUI } from '@/lib/ui';
+import type { Connection } from '@/lib/api';
 import { COMMON_CURRENCIES, COMMON_LOCALES, DEFAULT_CATEGORIES, slotColor } from '@/lib/defaults';
 import { allAccounts } from '@/lib/analytics';
 import { downloadFile, transactionsToCSV } from '@/lib/csv';
@@ -24,6 +26,16 @@ import { money, pluralize } from '@/lib/format';
 import { timeAgo, todayISO } from '@/lib/dates';
 import { makeId } from '@/lib/id';
 import type { Category, CategoryGroup } from '@/lib/types';
+
+/**
+ * Hands this sheet's connection to the Voice Helper app on the same phone, which
+ * then adds bank text messages as transactions. The package name matters: it
+ * makes Android give the access code to that app and no other.
+ */
+function openVoiceHelper({ url, token }: Connection) {
+  const query = `u=${encodeURIComponent(url)}&t=${encodeURIComponent(token)}`;
+  window.location.href = `intent://bank?${query}#Intent;scheme=voicehelper;package=com.hodhod.voicehelper;end`;
+}
 
 export function Settings() {
   const { config, updateConfig, transactions, meta, mode, connection, disconnect, refresh, toast, syncing } = useStore();
@@ -104,6 +116,12 @@ export function Settings() {
                     <ExternalLink className="h-4 w-4" />
                     Open the script
                   </a>
+                )}
+                {connection.url && /android/i.test(navigator.userAgent) && (
+                  <Button variant="secondary" onClick={() => openVoiceHelper(connection)}>
+                    <Smartphone className="h-4 w-4" />
+                    Connect Voice Helper
+                  </Button>
                 )}
                 <Button variant="secondary" onClick={() => navigate('/connect')}>
                   Change connection

@@ -30,7 +30,7 @@ var SHEET_NAME = '';
 var CONFIG_SHEET = 'Ledgerly Config';
 var ARCHIVE_SHEET = 'Ledgerly Archive';
 
-var VERSION = '1.0.0';
+var VERSION = '1.1.0';
 
 /** Columns the app needs. Any that your sheet lacks get appended on setup. */
 var APP_COLUMNS = ['Category', 'Type', 'Who', 'Tags', 'Notes', 'Excluded', 'Reconciled', 'Ledgerly ID'];
@@ -825,6 +825,14 @@ function buildRow(txn, headers, mapping, idCol, signed, dateIsDate, existingRow)
   put('tags', (txn.tags || []).join('; '));
   put('excluded', txn.excluded ? 'yes' : '');
   put('cleared', txn.cleared ? 'yes' : '');
+
+  // Columns the app doesn't manage (time, card digits, balance…), when whoever
+  // sends the row knows them. Only ever fills a blank cell.
+  var extra = txn.extra || {};
+  for (var name in extra) {
+    var at = headerIndex(headers, name);
+    if (at >= 0 && at !== idCol && (row[at] === '' || row[at] === null)) row[at] = extra[name];
+  }
 
   if (idCol >= 0) row[idCol] = txn.id;
   return row;
